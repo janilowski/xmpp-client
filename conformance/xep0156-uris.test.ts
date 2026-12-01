@@ -1,5 +1,5 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { resolve } from "../src/resolve/lib/http.js";
+import { resolve } from "../src/resolve/index.js";
 
 // XRD 1.0 §§1.5.2/2.6: href has XML Schema 1.0 anyURI semantics.
 // XML Schema §§3.2.17.1/4.3.6: collapse XML whitespace, then XLink §5.4
@@ -12,6 +12,35 @@ const ROOT = "wss://host.test";
 const RELATION = "urn:xmpp:alt-connections:websocket";
 let fetchMock: ReturnType<typeof spyOn> | undefined;
 afterEach(() => fetchMock?.mockRestore());
+
+// XEP-0156 §2.1 / RFC 6455 §3: a WebSocket URI has an authority and no fragment.
+test.each([
+  "wss:host.test/xmpp",
+  "wss:/host.test/xmpp",
+  "wss:///host.test/xmpp",
+  "ws:////host.test/xmpp",
+  "wss://@host.test/xmpp",
+  "wss://:@host.test/xmpp",
+  "wss://host.test/xmpp#room",
+  "wss://host.test/xmpp#",
+  "ws://host.test/?q=1&#35;room",
+])(
+  "ignore invalid WebSocket href %s and retain a valid sibling",
+  async (href) => {
+    const valid = "WsS://[::1]:7443/x%23mpp?q=%23";
+    fetchMock = spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        `<XRD xmlns="http://docs.oasis-open.org/ns/xri/xrd-1.0">
+        <Link rel="${RELATION}" href="${href}"/>
+        <Link rel="${RELATION}" href=" &#x9;${valid} "/>
+      </XRD>`,
+      ),
+    );
+    expect(await resolve("example.test")).toEqual([
+      expect.objectContaining({ uri: "wss://[::1]:7443/x%23mpp?q=%23" }),
+    ]);
+  },
+);
 
 const vectors = [
   ["reverse solidus in path", `${ROOT}/a\\b`, `${ROOT}/a\\b`, `${ROOT}/a%5Cb`],

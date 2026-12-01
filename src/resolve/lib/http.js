@@ -6,8 +6,10 @@ import getBunTLSOptions from "../../util/bun-tls.ts";
 
 const NS_XRD = "http://docs.oasis-open.org/ns/xri/xrd-1.0";
 const DISCOVERY_TIMEOUT_MS = 5000;
+const WEBSOCKET_SCHEMES = new Set(["ws:", "wss:"]);
+const WEBSOCKET_AUTHORITY = /^wss?:\/\/[^/?#@]+(?:[/?]|$)/i;
 const METHODS = new Map([
-  ["urn:xmpp:alt-connections:websocket", new Set(["ws:", "wss:"])],
+  ["urn:xmpp:alt-connections:websocket", WEBSOCKET_SCHEMES],
   ["urn:xmpp:alt-connections:httppoll", new Set(["http:", "https:"])],
   ["urn:xmpp:alt-connections:xbosh", new Set(["http:", "https:"])],
 ]);
@@ -51,7 +53,15 @@ export async function resolve(domain, { signal } = {}) {
           return false;
         }
         try {
-          const uri = new URL(prepareURI(attrs.href));
+          const href = prepareURI(attrs.href);
+          const uri = new URL(href);
+          // Check the original spelling: URL repairs slashes and drops empty userinfo.
+          if (
+            WEBSOCKET_SCHEMES.has(uri.protocol) &&
+            (!WEBSOCKET_AUTHORITY.test(href) || href.includes("#"))
+          ) {
+            return false;
+          }
           return (
             METHODS.get(prepareURI(attrs.rel).toLowerCase())?.has(uri.protocol) &&
             !uri.username &&
