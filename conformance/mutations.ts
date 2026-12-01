@@ -4087,6 +4087,14 @@ const mutations = [
     test: "empty-final exchange",
   },
   {
+    name: "accept a malformed ANONYMOUS trace address",
+    file: "src/sasl-anonymous/index.js",
+    before: "!isAddrSpec(trace)",
+    after: "false",
+    suite: "conformance/rfc4505.test.ts",
+    test: "reject two address separators$",
+  },
+  {
     name: "ignore prohibited ANONYMOUS trace characters",
     file: "src/sasl-anonymous/index.js",
     before: "TRACE_PROHIBITED.test(trace) || !validBidi(trace)",

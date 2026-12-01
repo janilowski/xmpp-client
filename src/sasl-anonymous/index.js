@@ -5,6 +5,7 @@
 
 import { TRACE_PROHIBITED } from "../sasl/unicode.js";
 import validBidi from "../sasl/validBidi.ts";
+import isAddrSpec from "./isAddrSpec.ts";
 
 const NAME = "ANONYMOUS";
 // RFC 4505 §2: opaque tokens (no '@') may contain at most 255 Unicode scalars.
@@ -24,6 +25,9 @@ export default function registerAnonymous(saslMechanisms) {
       }
       if (TRACE_PROHIBITED.test(trace) || !validBidi(trace)) {
         throw new Error("ANONYMOUS: invalid trace");
+      }
+      if (trace.includes("@") && !isAddrSpec(trace)) {
+        throw new Error("ANONYMOUS: invalid trace address");
       }
       if (OVERLONG_TOKEN.test(trace)) {
         throw new Error("ANONYMOUS: trace token too long");

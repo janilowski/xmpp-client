@@ -12,6 +12,14 @@ const supplementary = "\u{1f642}"; // Unassigned in Unicode 3.2; allowed.
 test.each([
   ["empty", ""],
   ["email", "guest@example.test"],
+  ["quoted local-part", '"a@b\\" c"@example.test'],
+  ["escaped domain literal", String.raw`""@[x\]y@z]`],
+  [
+    "nested comments and spaces",
+    String.raw`(a(b\)c)) guest (x) @ [127.0.0.1] (q)`,
+  ],
+  ["atext punctuation", "!#$%&'*+-/=?^_`{|}~@example"],
+  ["opaque token with fullwidth at sign", "a＠b"],
   [
     "long addr-spec, not an opaque token",
     "a".repeat(64) + "@" + ("b".repeat(60) + ".").repeat(3) + "example.test",
@@ -41,6 +49,21 @@ test.each([
   ["invalid final direction", "\u06271"],
   ["ASCII token over 255 characters", "a".repeat(256)],
   ["multibyte token over 255 characters", supplementary.repeat(256)],
+  ["two address separators", "guest@@example.test"],
+  ["address without local-part", "@host"],
+  ["address without domain", "guest@"],
+  ["empty atom", "a..b@host"],
+  ["trailing domain dot", "guest@host."],
+  ["unterminated quoted local-part", '"guest@host'],
+  ["unterminated domain literal", "guest@[host"],
+  ["nested unescaped domain bracket", "guest@[a[b]"],
+  ["unterminated trailing comment", "guest@host(comment"],
+  ["non-ASCII address", "guest@żółć.test"],
+  ["non-ASCII quoted pair", '"a\\é"@host'],
+  ["address separator inside comment only", "(foo@bar)token"],
+  ["display name instead of addr-spec", "Guest <guest@host>"],
+  ["obsolete mixed local-part", '"a".b@host'],
+  ["obsolete split domain", "guest@ab (note) .cd"],
 ])("RFC 4505 §§2–3: reject %s", (_name, trace) => {
   expect(() => anonymous.response({ trace })).toThrow();
 });
@@ -53,7 +76,12 @@ const STREAM = "http://etherx.jabber.org/streams";
 test.each([SASL, SASL2])(
   "RFC 4505 §§2–3: send only one prepared trace in %s",
   async (namespace) => {
-    for (const trace of ["a\u00a0b", "a\0b"]) {
+    for (const [trace, expectedBase64] of [
+      ["a\u00a0b", "YcKgYg=="],
+      ['"a@b"@[x]', "ImFAYiJAW3hd"],
+      ["a\0b", null],
+      ["guest@@example.test", null],
+    ] as const) {
       const sent: string[] = [];
       const responses: string[] = [];
       const peer = new ScriptedPeer((frame, remote) => {
@@ -98,7 +126,7 @@ test.each([SASL, SASL2])(
       xmpp.reconnect.stop();
       xmpp.on("error", () => {});
       try {
-        if (trace.includes("\0")) {
+        if (expectedBase64 === null) {
           await expect(xmpp.start()).rejects.toThrow(
             "ANONYMOUS: invalid trace",
           );
@@ -124,7 +152,7 @@ test.each([SASL, SASL2])(
                   (e) => "open" in e && e.open === `{${SASL2}}initial-response`,
                 );
           expect(data).toBeGreaterThanOrEqual(0);
-          expect(events[data + 1]).toEqual({ text: "YcKgYg==" });
+          expect(events[data + 1]).toEqual({ text: expectedBase64 });
         }
         expect(peer.errors).toEqual([]);
       } finally {
