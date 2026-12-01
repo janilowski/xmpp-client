@@ -309,9 +309,9 @@ for (const mode of ["direct", "discovery"] as const) {
         expect(rejected.records.upgrades).toEqual([]);
       }
     }, SETUP_TIMEOUT_MS);
-    const knownFailure = Bun.version === "1.4.4";
+    const knownFailure = ["1.4.4", "1.4.5"].includes(Bun.version);
     test.failingIf(knownFailure)(
-      `rejects missing acknowledgement with fatal handshake_failure before HTTP${knownFailure ? " [expected Bun 1.4.4 violation #91]" : ""}`,
+      `rejects missing acknowledgement with fatal handshake_failure before HTTP${knownFailure ? ` [expected Bun ${Bun.version} violation #91]` : ""}`,
       () => {
         expect(rejected.result.accepted).toBe(false);
         expect(rejected.records.alerts).toEqual([FATAL_HANDSHAKE_FAILURE]);

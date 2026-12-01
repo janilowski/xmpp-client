@@ -568,6 +568,7 @@ test("RFC 9846 §4.7.3 oracle rejects missing/late updates and incomplete fatal 
   ).toThrow();
 });
 
+const knownAlertFailure = ["1.4.4", "1.4.5"].includes(Bun.version);
 for (const artifact of ["source", "ESM", "minified"] as const) {
   for (const scenario of SCENARIOS) {
     describe(`RFC 9846 §4.7.3: authenticated XMPP ${scenario} / ${artifact}`, () => {
@@ -590,7 +591,7 @@ for (const artifact of ["source", "ESM", "minified"] as const) {
           expect(client.errors).toEqual([]);
         }
         verifyExchange(records, scenario, "xmpp");
-        if (scenario === "invalid" && Bun.version === "1.4.4") {
+        if (scenario === "invalid" && knownAlertFailure) {
           // Keep the known failure narrow: other fatal outcomes are not #106.
           expect([
             FATAL_ILLEGAL_PARAMETER,
@@ -605,9 +606,9 @@ for (const artifact of ["source", "ESM", "minified"] as const) {
       if (scenario === "invalid") {
         // Only the exact native alert is expected to fail; setup, EOF and
         // application isolation above remain unconditional requirements.
-        const verify = Bun.version === "1.4.4" ? test.failing : test;
+        const verify = knownAlertFailure ? test.failing : test;
         verify(
-          `emits fatal illegal_parameter or general_error${Bun.version === "1.4.4" ? " [expected Bun 1.4.4 violation #106]" : ""}`,
+          `emits fatal illegal_parameter or general_error${knownAlertFailure ? ` [expected Bun ${Bun.version} violation #106]` : ""}`,
           () => {
             expect(() =>
               verifyKeyUpdateAlert(observed.records.received),

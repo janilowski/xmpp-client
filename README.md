@@ -165,7 +165,7 @@ The Linux CI verification matrix is not a public support guarantee:
 
 | Runtime               | Client artifacts         | Evidence                                                 |
 | --------------------- | ------------------------ | -------------------------------------------------------- |
-| Bun 1.4.4             | Source, ESM and minified | Protocol, PKIX, TLS versions/closure and cipher offers   |
+| Bun 1.4.5             | Source, ESM and minified | Protocol, PKIX, TLS versions/closure and cipher offers   |
 | Chromium 156.0.8078.4 | ESM and classic bundles  | Protocol, Unicode, native certificates and cipher offers |
 | Firefox 157.0         | Minified classic bundle  | Protocol, Unicode, native certificates and cipher offers |
 

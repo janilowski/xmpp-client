@@ -40,6 +40,7 @@ const RESPONSE_TIMEOUT_MS = 7000;
 const SETUP_TIMEOUT_MS = 30000;
 const VERSIONS = [3, 4] as const;
 const PROTOCOLS = { 3: "TLSv1.2", 4: "TLSv1.3" } as const;
+const knownAlertFailure = ["1.4.4", "1.4.5"].includes(Bun.version);
 const SCENARIOS = ["valid", "invalid"] as const;
 type Version = (typeof VERSIONS)[number];
 type Scenario = (typeof SCENARIOS)[number];
@@ -706,7 +707,7 @@ for (const version of VERSIONS) {
               version === 4 &&
               scenario === "invalid" &&
               runtime !== "native" &&
-              Bun.version === "1.4.4"
+              knownAlertFailure
             ) {
               // #112: bound the known failure to its exact observed alert.
               // All wire, abort and pre-cleanup closure checks already passed.
@@ -716,9 +717,9 @@ for (const version of VERSIONS) {
           PEER_TIMEOUT_MS,
         );
         if (version === 4 && scenario === "invalid" && runtime !== "native") {
-          const verify = Bun.version === "1.4.4" ? test.failing : test;
+          const verify = knownAlertFailure ? test.failing : test;
           verify(
-            `RFC 9846 §§4.2.3/6.2: ${runtime} ${mode} compression alert is illegal_parameter or general_error (#112)`,
+            `RFC 9846 §§4.2.3/6.2: ${runtime} ${mode} compression alert is illegal_parameter or general_error (#112)${knownAlertFailure ? ` [expected Bun ${Bun.version} violation]` : ""}`,
             () => {
               for (const alert of alerts) {
                 expect(() => verifyCompressionAlert(alert)).not.toThrow();

@@ -66,7 +66,7 @@ describe("Bun TLS endpoint policy", () => {
       new X509Certificate(certificates[0].raw).subjectAltName,
     ).toBeUndefined();
     // Native compatibility is a pinned control, not a requirement on future Bun.
-    if (Bun.version === "1.4.4") {
+    if (["1.4.4", "1.4.5"].includes(Bun.version)) {
       expect(tls.checkServerIdentity("localhost", certificates[0])).toBeUndefined();
     }
     expect(
