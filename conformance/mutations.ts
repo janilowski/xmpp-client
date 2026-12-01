@@ -4063,6 +4063,14 @@ const mutations = [
     test: "binary exchange",
   },
   {
+    name: "drop binary SASL success data",
+    file: "src/sasl/exchange.js",
+    before: "const final = mech.binary ? decodeBytes(data) : decode(data);",
+    after: "const final = mech.binary ? new Uint8Array() : decode(data);",
+    suite: "conformance/rfc6120-sasl.test.ts",
+    test: "binary exchange",
+  },
+  {
     name: "reject explicit empty SASL success data",
     file: "src/sasl/exchange.js",
     before: 'element.text() === "="',

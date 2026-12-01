@@ -85,6 +85,8 @@ test.each([
   const transcript: Element[] = [];
   let succeeded = false;
   let opens = 0;
+  const successData =
+    mode === "binary" ? "/gA=" : mode === "empty-final" ? "=" : "";
   const peer = new ScriptedPeer((frame, remote) => {
     const el = parse(frame) as Element | undefined;
     if (!el) {
@@ -107,7 +109,7 @@ test.each([
       succeeded = mode !== "failure";
       remote.send(
         succeeded
-          ? `<success xmlns="${SASL}">${mode === "empty-final" ? "=" : ""}</success>`
+          ? `<success xmlns="${SASL}">${successData}</success>`
           : `<failure xmlns="${SASL}"><not-authorized/></failure>`,
       );
     } else if (el.is("iq")) {
@@ -168,7 +170,10 @@ test.each([
       expect(opens).toBe(1);
       expect(transcript.some((el) => el.is("iq"))).toBe(false);
     } else {
-      expect(finals).toEqual([new Uint8Array()]);
+      // §6.4.6: success carries its own mechanism octets, not the last challenge.
+      expect(finals).toEqual([
+        new Uint8Array(mode === "binary" ? [0xfe, 0] : []),
+      ]);
       expect(result).toBe("online");
       expect(transcript.map((el) => el.name)).toEqual([
         "open",
