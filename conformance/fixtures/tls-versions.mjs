@@ -16,8 +16,11 @@ const HTTP_NOT_FOUND = 404;
 const PROBE_TIMEOUT_MS = 5000;
 const WEBSOCKET_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const WEBSOCKET_CLOSE = 8;
-const [directory, minVersion, maxVersion, group, algorithm] =
+const [directory, minVersion, maxVersion, group, algorithm, alpn] =
   process.argv.slice(2);
+if (alpn) {
+  assert.equal(alpn, "http/1.1", "This peer speaks HTTP/1.1 only");
+}
 if (group) {
   assert.ok(["P-256", "X25519"].includes(group));
   assert.equal(minVersion, "TLSv1.3");
@@ -64,12 +67,16 @@ const server = createServer(
     ciphers,
     sigalgs,
     ecdhCurve: group || undefined,
+    ALPNProtocols: alpn ? [alpn] : undefined,
     secureOptions: fresh ? constants.SSL_OP_NO_TICKET : undefined,
   },
   (request, response) => {
     records.requests.push({
       path: request.url,
       protocol: request.socket.getProtocol(),
+      ...(alpn && request.url === "/.well-known/host-meta"
+        ? { alpn: request.socket.alpnProtocol }
+        : {}),
       ...(algorithm ? { cipher: request.socket.getCipher().standardName } : {}),
     });
     if (request.url === "/probe") {
@@ -148,6 +155,7 @@ const probe = await new Promise((resolve) => {
       port,
       servername: "localhost",
       ca,
+      ALPNProtocols: alpn ? [alpn] : undefined,
       minVersion,
       maxVersion,
       ciphers,
@@ -164,6 +172,7 @@ const probe = await new Promise((resolve) => {
         protocol: socket.getProtocol(),
         authorized: socket.authorized,
         authorizationError: socket.authorizationError,
+        ...(alpn ? { alpn: socket.alpnProtocol } : {}),
         ...(fresh
           ? {
               reused: socket.isSessionReused(),

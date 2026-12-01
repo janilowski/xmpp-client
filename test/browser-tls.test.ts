@@ -27,6 +27,7 @@ const STREAM = "http://etherx.jabber.org/streams";
 const ERRORS = "urn:ietf:params:xml:ns:xmpp-streams";
 const CA_NICKNAME = "Disposable XMPP browser CA";
 const AES128_GCM_SHA256 = "TLS_AES_128_GCM_SHA256";
+const HTTP_1_1 = "http/1.1";
 // Either the server refuses the version or the client returns protocol_version.
 const PROTOCOL_VERSION_ERRORS = new Set([
   "ERR_SSL_UNSUPPORTED_PROTOCOL",
@@ -43,7 +44,7 @@ type TLSRecords = {
     servername: string | false;
     cipher?: string;
   }[];
-  requests: { path: string; protocol: string; cipher?: string }[];
+  requests: { path: string; protocol: string; cipher?: string; alpn?: string | false }[];
   upgrades: {
     path: string;
     protocol: string;
@@ -63,6 +64,7 @@ type TLSMessage = {
     authorizationError?: unknown;
     receivedHTTP?: boolean;
     key?: { type?: string; name?: string };
+    alpn?: string | false;
     reused?: boolean;
     cipher?: string;
   };
@@ -354,6 +356,8 @@ async function verifyTLS(
   ] as const) {
     const certificate = certificates.find(({ name }) => name === algorithm);
     const fresh = group !== "default" || algorithm !== "default";
+    // RFC 7301 §3.2: measure one compatible selection on a real discovery request.
+    const alpn = mode === "HTTPS discovery" && group === "P-256" ? HTTP_1_1 : "";
     const peer = Bun.spawn(
       [
         process.env.XMPP_TEST_NODE ?? "node",
@@ -361,11 +365,9 @@ async function verifyTLS(
         algorithm === "default" ? directory : certificate!.directory,
         minimum,
         maximum,
-        ...(algorithm === "default"
-          ? group === "default"
-            ? []
-            : [group]
-          : ["", algorithm]),
+        group === "default" ? "" : group,
+        algorithm === "default" ? "" : algorithm,
+        alpn,
       ],
       {
         stdin: "pipe",
@@ -428,6 +430,7 @@ async function verifyTLS(
         authorized: true,
         authorizationError: null,
         receivedHTTP: true,
+        ...(alpn ? { alpn } : {}),
         ...(fresh ? { reused: false } : {}),
         ...(group !== "default" ? { key: ready.probe?.key } : {}),
         ...(algorithm !== "default" ? { cipher: AES128_GCM_SHA256 } : {}),
@@ -529,6 +532,7 @@ async function verifyTLS(
                 {
                   path: "/.well-known/host-meta",
                   protocol,
+                  ...(alpn ? { alpn } : {}),
                   ...(algorithm !== "default"
                     ? { cipher: AES128_GCM_SHA256 }
                     : {}),

@@ -73,8 +73,10 @@ Authenticated Bun source/ESM/minified tests also check native ALPN selection
 for WSS and HTTPS discovery (RFC 7301 §§3.1/3.2). TLS 1.2/1.3 accept an absent
 server selection or offered HTTP/1.1, and reject an unoffered selection with a
 fatal alert before HTTP. Serialized peer messages and native Node controls
-guard the selection oracle. This bounded matrix does not establish browser,
-unsolicited-extension or resumed-session behavior.
+guard the selection oracle. Chromium and Firefox tests also check an agreed
+HTTP/1.1 selection on the connection carrying HTTPS discovery. This does not
+establish browser WSS selection, refusal of unoffered protocols, unsolicited
+extensions or resumed-session behavior in browsers.
 
 TLS 1.3 error-alert checks permit RFC 9846 §6.2's deliberate `general_error`
 alternative to a specific diagnosis; unrelated alert codes remain invalid.
