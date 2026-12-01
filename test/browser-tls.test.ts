@@ -37,7 +37,12 @@ type Scenario = "valid" | "wrong-name" | "expired" | "CN-only";
 type Certificate = Awaited<ReturnType<typeof generate>>;
 type TLSRecords = {
   sessions: string[];
-  handshakes?: { protocol: string; reused: boolean; cipher?: string }[];
+  handshakes?: {
+    protocol: string;
+    reused: boolean;
+    servername: string | false;
+    cipher?: string;
+  }[];
   requests: { path: string; protocol: string; cipher?: string }[];
   upgrades: {
     path: string;
@@ -445,6 +450,7 @@ async function verifyTLS(
                 {
                   protocol,
                   reused: false,
+                  servername: "localhost",
                   ...(algorithm !== "default"
                     ? { cipher: AES128_GCM_SHA256 }
                     : {}),
@@ -493,10 +499,13 @@ async function verifyTLS(
         expect(sessions.length).toBeGreaterThan(0);
         expect(sessions.every((version) => version === protocol)).toBe(true);
         if (fresh) {
+          // RFC 6066 §3: every fresh handshake uses the DNS endpoint, not
+          // the distinct XMPP domain. The HTTP records below identify each path.
           expect(records.handshakes).toEqual(
             records.sessions.map((protocol) => ({
               protocol,
               reused: false,
+              servername: expect.stringMatching(/^localhost$/i),
               ...(algorithm !== "default" ? { cipher: AES128_GCM_SHA256 } : {}),
             })),
           );

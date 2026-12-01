@@ -102,6 +102,7 @@ server.on("secureConnection", (socket) => {
     records.handshakes.push({
       protocol: socket.getProtocol(),
       reused: socket.isSessionReused(),
+      servername: socket.servername,
       ...(algorithm ? { cipher: socket.getCipher().standardName } : {}),
     });
   }

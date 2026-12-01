@@ -64,8 +64,10 @@ For a DNS endpoint ending in a root dot, Bun's native SNI override removes
 that dot as required by RFC 6066 §3 (#104). The HTTP authority, URL/path and
 certificate endpoint remain unchanged; the logical XMPP domain is not SNI.
 Authenticated source/ESM/minified WSS/discovery tests check case/root-dot
-alternatives and omit literal-IP SNI. Browser SNI and actual IDNA SNI remain
-unverified by this bounded matrix; standard browser APIs are unchanged.
+alternatives and omit literal-IP SNI. The Chromium and Firefox tests observe
+DNS endpoint SNI on fresh TLS 1.3 handshakes for WSS and HTTPS discovery.
+They do not establish browser IP-literal, root-dot, IDNA or resumed-session
+behavior; standard browser APIs are unchanged.
 
 Authenticated Bun source/ESM/minified tests also check native ALPN selection
 for WSS and HTTPS discovery (RFC 7301 §§3.1/3.2). TLS 1.2/1.3 accept an absent

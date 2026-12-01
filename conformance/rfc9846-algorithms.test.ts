@@ -101,7 +101,12 @@ for (const profile of ["rsa-pkcs1", "ecdsa-p256", "rsa-pss"]) {
           expect(ready.records).toEqual({
             sessions: [TLS13],
             handshakes: [
-              { protocol: TLS13, reused: false, cipher: AES128_GCM_SHA256 },
+              {
+                protocol: TLS13,
+                reused: false,
+                servername: "localhost",
+                cipher: AES128_GCM_SHA256,
+              },
             ],
             requests: [
               { path: "/probe", protocol: TLS13, cipher: AES128_GCM_SHA256 },
@@ -214,6 +219,7 @@ for (const profile of ["rsa-pkcs1", "ecdsa-p256", "rsa-pss"]) {
               sessions.map((protocol: string) => ({
                 protocol,
                 reused: false,
+                servername: expect.stringMatching(/^localhost$/i),
                 cipher: AES128_GCM_SHA256,
               })),
             );

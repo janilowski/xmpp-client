@@ -19,7 +19,7 @@ const SNAPSHOT = "snapshot\n";
 const STOP = "stop\n";
 type Records = {
   sessions: string[];
-  handshakes?: { protocol: string; reused: boolean }[];
+  handshakes?: { protocol: string; reused: boolean; servername: string | false }[];
   requests: { path: string; protocol: string }[];
   upgrades: { path: string; protocol: string; subprotocol: string }[];
   errors: string[];
@@ -206,7 +206,7 @@ test.each([
           errors: [],
           ...(group === "default"
             ? {}
-            : { handshakes: [{ protocol, reused: false }] }),
+            : { handshakes: [{ protocol, reused: false, servername: "localhost" }] }),
         },
       });
       // Probe success proves the old-version server works before client rejection.
@@ -299,7 +299,11 @@ test.each([
         if (group !== "default") {
           expect(
             after.records.handshakes?.slice(before.records.handshakes!.length),
-          ).toEqual(sessions.map((protocol) => ({ protocol, reused: false })));
+          ).toEqual(sessions.map((protocol) => ({
+            protocol,
+            reused: false,
+            servername: expect.stringMatching(/^localhost$/i),
+          })));
         }
         expect(requests).toEqual(
           mode === "direct"
