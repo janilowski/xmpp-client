@@ -217,6 +217,30 @@ const malformed: Vector[] = [
     mime: `${MIME}; charset=utf\\-8`,
   },
 ];
+// XML 1.0 §§2.1, 4.3.3: only the first signature is outside the document.
+for (const [encoding, signature] of [
+  ["UTF-8", [0xef, 0xbb, 0xbf]],
+  ["UTF-16LE", [0xff, 0xfe]],
+  ["UTF-16BE", [0xfe, 0xff]],
+] as const) {
+  malformed.push({
+    name: `${encoding} duplicate byte-order mark`,
+    bytes: Buffer.concat([
+      Buffer.from(signature),
+      documentBytes(encoding, "", ByteOrderMark.Present),
+    ]),
+  });
+}
+
+test("XML encoding preserves U+FEFF inside an endpoint path", async () => {
+  const mark = Buffer.from([0xef, 0xbb, 0xbf]);
+  const bytes = Buffer.concat([mark, Buffer.from(HEAD), mark, Buffer.from(TAIL)]);
+  fetchMock = spyOn(globalThis, "fetch").mockResolvedValue(new Response(bytes));
+  expect(await resolve("example.test")).toEqual([
+    expect.objectContaining({ uri: "wss://host.test/%EF%BB%BF" }),
+  ]);
+});
+
 for (const encoding of ["UTF-16LE", "UTF-16BE"] as const) {
   malformed.push({
     name: `${encoding} without required BOM or external encoding`,

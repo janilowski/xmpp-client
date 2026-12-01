@@ -119,5 +119,9 @@ export default async function readXML(
     }
   }
   signal?.throwIfAborted();
+  // TextDecoder consumed the signature. A second U+FEFF is not XML prolog whitespace.
+  if (source.startsWith("\uFEFF")) {
+    throw new TypeError("Unexpected byte-order mark in XML prolog");
+  }
   return parseDocument(source, context);
 }
