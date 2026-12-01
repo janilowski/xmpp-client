@@ -133,13 +133,14 @@ predominantly JavaScript and is being migrated incrementally.
 
 ### Native integration environment (Fedora)
 
-No VM or container is required. Use Bun 1.4.4 (also pinned in CI),
+No VM or container is required. Use Bun 1.4.5 (also pinned in CI),
 Prosody 13 with Lua 5.4, and Playwright's Chromium/Firefox. Development tools additionally
 require Node 22.22.1+ and Git 2.32+; the library's runtime floor is unchanged.
 
 Bun 1.4.4 fixes the bundled [Brotli decoder vulnerability](https://github.com/oven-sh/bun/security/advisories/GHSA-663w-cv8g-jj2p)
 and [compromised CA trust](https://github.com/oven-sh/bun/security/advisories/GHSA-26q8-h657-pf84)
-affecting earlier releases. Upgrade with `bun upgrade` before installing dependencies.
+affecting earlier releases. [Bun 1.4.5](https://bun.com/blog/bun-v1.4.5) updates
+the native TLS, DNS and HTTP libraries. Use the pinned release before installing dependencies.
 
 ```sh
 sudo dnf install nodejs prosody lua lua-devel luarocks nss-tools python3-pip openssl
@@ -164,7 +165,7 @@ The Linux CI verification matrix is not a public support guarantee:
 
 | Runtime               | Client artifacts         | Evidence                                                 |
 | --------------------- | ------------------------ | -------------------------------------------------------- |
-| Bun 1.4.4             | Source, ESM and minified | Protocol, PKIX, TLS versions/closure and cipher offers   |
+| Bun 1.4.5             | Source, ESM and minified | Protocol, PKIX, TLS versions/closure and cipher offers   |
 | Chromium 156.0.8078.4 | ESM and classic bundles  | Protocol, Unicode, native certificates and cipher offers |
 | Firefox 157.0         | Minified classic bundle  | Protocol, Unicode, native certificates and cipher offers |
 

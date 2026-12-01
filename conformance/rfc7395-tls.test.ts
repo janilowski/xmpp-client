@@ -469,12 +469,12 @@ describe.each([
     for (const artifact of artifacts) {
       const previous = { upgrades, discoveries, warmups: warmupPorts.length };
       // A native permissive pool must not bypass the library's stricter policy.
-      // Invalid-identity warmup is specific to Bun's confirmed fallback version;
+      // Invalid-identity warmup is specific to Bun's confirmed fallback versions;
       // certificate rejection below remains unconditional on every runtime.
       const warmup =
         mode === "discovery" &&
         (scenario === "valid" ||
-          (Bun.version === "1.4.4" &&
+          (["1.4.4", "1.4.5"].includes(Bun.version) &&
             ["cn-only", "uri-only"].includes(scenario)));
       const child = Bun.spawn(
         [

@@ -143,8 +143,8 @@ isolation and reciprocal XML/WebSocket closure. Its explicit loopback WS fixture
 does not validate TLS; the separate native CA suite above covers selected
 certificate checks. Full Chromium coverage on Firefox is not established.
 
-Native Bun 1.4.2–1.4.4 retain CN fallback for Node compatibility (#50).
-The private adapter, verified on Bun 1.4.4, keeps native chain and hostname
+Native Bun 1.4.2–1.4.5 retain CN fallback for Node compatibility (#50).
+The private adapter keeps native chain and hostname
 verification, then requires a matching DNS/IP SAN using the native DER API on the
 same connection. CN-only and URI-only SAN certificates reject before HTTP or
 WebSocket upgrade; source and minified-bundle tests retain strict assertions.
@@ -200,7 +200,7 @@ of resumed-session handling. Separate Bun source/ESM/minified WSS/discovery
 tests reject an unoffered nonzero ServerHello compression choice in TLS 1.2/1.3,
 before further handshake/application traffic, with client closure observed
 before cleanup. Trusted null-compression and native Node controls remain valid.
-Bun 1.4.4 sends `decode_error` instead of the required TLS 1.3
+Bun 1.4.4 and 1.4.5 send `decode_error` instead of the required TLS 1.3
 `illegal_parameter` or permitted `general_error` (#112). Only that exact alert
 code has a versioned expected failure; abort and isolation checks remain strict.
 Browser hostile-selection behavior is unverified. Certificate compression
@@ -222,7 +222,7 @@ Mozilla release outside automation. Its exact-version expected failures retain
 the prohibition; standard Web APIs expose no signature-selection control.
 Chromium 156.0.8078.4 passes this offer check, not a complete RFC 9155 audit.
 
-Bun 1.4.4 also completes TLS 1.2 without the server's `renegotiation_info`
+Bun 1.4.4 and 1.4.5 also complete TLS 1.2 without the server's `renegotiation_info`
 acknowledgement, contrary to RFC 9325 §3.5 (#91). Authenticated full-handshake
 WSS/discovery tests retain a strict, version-bounded expected failure with
 acknowledgement-present and native Node controls. The independent Python peer
@@ -249,7 +249,7 @@ Authenticated Bun TLS 1.3 tests complete XMPP before exercising KeyUpdate
 requested updates require a reciprocal update before subsequent application
 data. Invalid requests require closure without later XML; the error-alert
 check accepts fatal `illegal_parameter` or permitted `general_error`.
-Bun 1.4.4 instead sends fatal `decode_error` (#106), while satisfying those
+Bun 1.4.4 and 1.4.5 instead send fatal `decode_error` (#106), while satisfying those
 closure/isolation checks. Exact-version expected failures retain the permitted
 alert codes; native APIs cannot replace an already emitted encrypted alert.
 The independent peer owns TLS
