@@ -7,6 +7,7 @@ import {
   VERSION_VECTORS,
 } from "../conformance/rfc7622/vectors.js";
 import { ScriptedPeer } from "../conformance/peer.ts";
+import { checkFragmentedText } from "./support/browser-utf8.ts";
 import { readFrame } from "../conformance/xml.ts";
 import type { Element } from "../types/index.js";
 
@@ -44,6 +45,10 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close();
   origin?.stop(true);
+});
+
+test("RFC 7395 §3.2: Firefox delivers fragmented UTF-8 to the client", async () => {
+  await checkFragmentedText(browser, `http://127.0.0.1:${origin.port}/`);
 });
 
 // Internal table-decoder evidence, not a new public export. The frozen digest

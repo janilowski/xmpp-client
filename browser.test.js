@@ -8,6 +8,7 @@ import { once } from "node:events";
 import server from "./server/index.js";
 import { ScriptedPeer } from "./conformance/peer.ts";
 import { RawPeer } from "./conformance/raw-peer.ts";
+import { checkFragmentedText } from "./test/support/browser-utf8.ts";
 import { readFrame } from "./conformance/xml.ts";
 import { rolldown } from "rolldown";
 import {
@@ -591,6 +592,13 @@ test.each([null, "other"])(
     }
   },
 );
+
+test("RFC 7395 §3.2: Chromium delivers fragmented UTF-8 to the client", async () => {
+  await checkFragmentedText(
+    browser,
+    `http://127.0.0.1:${origin.address().port}`,
+  );
+});
 
 test("Chromium rejects invalid UTF-8 WebSocket text before message delivery", async () => {
   const peer = await new RawPeer("xmpp", [
