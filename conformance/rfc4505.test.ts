@@ -77,6 +77,7 @@ test.each([SASL, SASL2])(
   "RFC 4505 §§2–3: send only one prepared trace in %s",
   async (namespace) => {
     for (const [trace, expectedBase64] of [
+      [undefined, ""], // XEP-0175 §3: no trace unless explicitly supplied.
       ["a\u00a0b", "YcKgYg=="],
       ['"a@b"@[x]', "ImFAYiJAW3hd"],
       ["a\0b", null],
@@ -121,7 +122,7 @@ test.each([SASL, SASL2])(
       const xmpp = client({
         service: peer.url,
         domain: "example.test",
-        credentials: { trace },
+        ...(trace === undefined ? {} : { credentials: { trace } }),
       });
       xmpp.reconnect.stop();
       xmpp.on("error", () => {});
@@ -152,7 +153,14 @@ test.each([SASL, SASL2])(
                   (e) => "open" in e && e.open === `{${SASL2}}initial-response`,
                 );
           expect(data).toBeGreaterThanOrEqual(0);
-          expect(events[data + 1]).toEqual({ text: expectedBase64 });
+          // RFC 6120 §6.4.2 spells an empty initial response "="; SASL2
+          // distinguishes it by the presence of the initial-response element.
+          const expected = expectedBase64 || (namespace === SASL ? "=" : "");
+          expect(events[data + 1]).toEqual(
+            expected
+              ? { text: expected }
+              : { close: `{${SASL2}}initial-response` },
+          );
         }
         expect(peer.errors).toEqual([]);
       } finally {

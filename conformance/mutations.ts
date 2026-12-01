@@ -4087,6 +4087,14 @@ const mutations = [
     test: "empty-final exchange",
   },
   {
+    name: "invent an ANONYMOUS trace without caller input",
+    file: "src/sasl-anonymous/index.js",
+    before: 'return "";',
+    after: 'return "guest@example.test";',
+    suite: "conformance/rfc4505.test.ts",
+    test: "send only one prepared trace in urn:ietf:params:xml:ns:xmpp-sasl$",
+  },
+  {
     name: "accept a malformed ANONYMOUS trace address",
     file: "src/sasl-anonymous/index.js",
     before: "!isAddrSpec(trace)",

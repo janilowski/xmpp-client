@@ -565,6 +565,11 @@ RFCs, browser engines or general denial-of-service protection.
 
 ## Authentication
 
+ANONYMOUS sends an empty mechanism response by default. It never derives trace
+data from the account or domain. Supply a trace only when the user has agreed
+to send it ([RFC 4505 §2](https://www.rfc-editor.org/rfc/rfc4505.html#section-2),
+[XEP-0175 §3](https://xmpp.org/extensions/xep-0175.html#recommendations)).
+
 Classic resource binding requires completed authentication and one unambiguous
 full client JID in the matching IQ result. Malformed binding results fail closed;
 the returned JID is prepared before granting session identity. Server-selected
