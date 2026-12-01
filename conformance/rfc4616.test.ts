@@ -8,6 +8,17 @@ const SASL = "urn:ietf:params:xml:ns:xmpp-sasl";
 const SASL2 = "urn:xmpp:sasl:2";
 const TIMEOUT_MS = 500;
 
+test("RFC 4616 §2: PLAIN ends its mechanism exchange after the initial response", () => {
+  const plain = client({ domain: "example.test" }).saslMechanisms.create(
+    "PLAIN",
+  );
+  expect(plain.clientFirst).toBe(true);
+  expect(plain.response({ username: "tim", password: "example" })).toBe(
+    "\0tim\0example",
+  );
+  expect(() => plain.challenge("")).toThrow("PLAIN: unexpected challenge");
+});
+
 const INVALID_CREDENTIALS = [
   ["empty authentication identity", { username: "", password: "secret" }],
   ["empty password", { username: "user", password: "" }],

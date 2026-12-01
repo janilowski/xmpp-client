@@ -5,7 +5,10 @@ export default function registerPlain(saslMechanisms) {
   saslMechanisms.register(NAME, () => ({
     name: NAME,
     clientFirst: true,
-    challenge() {},
+    challenge() {
+      // Both XMPP adapters already sent PLAIN's only message in the request.
+      throw new Error("PLAIN: unexpected challenge");
+    },
     response({ authzid, username, password }) {
       if (
         typeof username !== "string" ||
