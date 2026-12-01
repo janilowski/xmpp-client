@@ -34,7 +34,7 @@ test.each([
   "<!DOCTYPE root><root/>",
   "<!-- comment --><root/>",
   "<?instruction data?><root/>",
-  '<?xml version="1.1"?><root/>',
+  '<?xml version="2.0"?><root/>',
   '<?xml version="1.0" encoding="iso-8859-1"?><root/>',
 ])("outgoing XMPP validation retains shared XML policy: %s", (source) => {
   expect(() => validateDocument(source, XML_CONTEXT.XMPP)).toThrow();

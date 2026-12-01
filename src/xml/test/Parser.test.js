@@ -63,6 +63,19 @@ test("stream parser retains CDATA and numeric references", () => {
   expect(elements[0].getText()).toBe("<text>A🐦");
 });
 
+test("stream parser keeps XML 1.0 grammar across declaration chunks", () => {
+  const parser = new Parser();
+  const texts = [];
+  const errors = [];
+  parser.on("element", (element) => texts.push(element.getText()));
+  parser.on("error", (error) => errors.push(error));
+  parser.write('<?xml version="1.');
+  parser.write('1"?><root><a>\u0085\u2028</a>');
+  parser.end("<b>&#x1;</b></root>");
+  expect(texts).toEqual(["\u0085\u2028"]);
+  expect(errors).toHaveLength(1);
+});
+
 test.each([
   "<root><child>",
   '<root><child a="1" a="2"/></root>',

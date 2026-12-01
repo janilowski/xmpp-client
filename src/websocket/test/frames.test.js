@@ -63,7 +63,7 @@ test.each([
   '<!DOCTYPE message><message xmlns="jabber:client"/>',
   '<!--comment--><message xmlns="jabber:client"/>',
   '<?app instruction?><message xmlns="jabber:client"/>',
-  '<?xml version="1.1"?><message xmlns="jabber:client"/>',
+  '<?xml version="2.0"?><message xmlns="jabber:client"/>',
   '<?xml version="1.0" encoding="ISO-8859-1"?><message xmlns="jabber:client"/>',
   ' <message xmlns="jabber:client"/>',
   "",

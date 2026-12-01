@@ -223,7 +223,7 @@ const invalidKinds = [
   "trailing-data",
   "wrong-framing-namespace",
   "nonempty-framing",
-  "xml-1.1",
+  "invalid-version",
   "doctype",
   "comment",
   "processing-instruction",
@@ -252,8 +252,8 @@ function invalidDocument(kind: (typeof invalidKinds)[number], body: string) {
     case "nonempty-framing": {
       return `<close xmlns="${NS_FRAMING}"><message/></close>`;
     }
-    case "xml-1.1": {
-      return `<?xml version="1.1"?>${message}`;
+    case "invalid-version": {
+      return `<?xml version="2.0"?>${message}`;
     }
     case "doctype": {
       return `<!DOCTYPE message>${message}`;

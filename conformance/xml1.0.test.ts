@@ -20,8 +20,6 @@ import { readFrame } from "./xml.ts";
 // xml-namespaces covers namespace processing; xep0156-encoding covers HTTP bytes.
 // DTD-dependent/defaulted/typed/validating roles remain outside the approved
 // DTD-free profile. HTTP metadata ignores comments/PIs, not their lexical errors.
-// Declaration VersionNum 1.x compatibility remains a separate profile decision;
-// this suite neither changes that decision nor enables XML 1.1 features.
 const CLIENT = "jabber:client";
 const STREAM = "http://etherx.jabber.org/streams";
 const ERRORS = "urn:ietf:params:xml:ns:xmpp-streams";
@@ -31,6 +29,35 @@ const BIND = "urn:ietf:params:xml:ns:xmpp-bind";
 const TIMEOUT_MS = 1000;
 const NEGOTIATION_FRAME_BUDGET = 8;
 const CONTEXTS = [XML_CONTEXT.XMPP, XML_CONTEXT.HTTP];
+
+// §2.8 [26] applies to the declaration, not to the negotiated XMPP stream.
+test.each(["1.0", "1.00", "1.1", "1.2", "1.10"])(
+  "XML 1.0 §2.8: read declaration %s under XML 1.0 rules",
+  async (version) => {
+    const declaration = `<?xml version="${version}"?>`;
+    const source = `${declaration}<root>a\r\u0085b\u2028c</root>`;
+    const expected = "a\n\u0085b\u2028c";
+    for (const context of [...CONTEXTS, XML_CONTEXT.DOCUMENT]) {
+      expect(parseDocument(source, context).getText()).toBe(expected);
+      for (const body of ["<root>&#x1;</root>", '<root xmlns:p=""/>']) {
+        expect(() => parseDocument(declaration + body, context)).toThrow();
+      }
+    }
+    const root = await readXML(new Response(source));
+    expect(root.getText()).toBe(expected);
+  },
+);
+
+test.each(["1", "1.", "01.0", "1.1.0", "1.a", "1.٢", "2.0"])(
+  "XML 1.0 §2.8 [26]: reject malformed VersionNum %s",
+  (version) => {
+    const source = `<?xml version="${version}"?><root/>`;
+    for (const context of CONTEXTS) {
+      expect(() => parseDocument(source, context)).toThrow();
+    }
+  },
+);
+
 const CHAR_RANGES = [
   [0x9, 0xa],
   [0xd, 0xd],

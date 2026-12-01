@@ -209,11 +209,19 @@ const mutations = [
   },
   {
     name: "disable namespace processing for parsed documents",
-    file: "src/xml/lib/parseDocument.js",
-    before: "new SaxesParser({ xmlns: true })",
-    after: "new SaxesParser({ xmlns: false })",
+    file: "src/xml/lib/createXMLParser.js",
+    before: "xmlns: true",
+    after: "xmlns: false",
     suite: "conformance/xml-namespaces.test.ts",
     test: "input and output reject xml rebound",
+  },
+  {
+    name: "switch XML grammar on a 1.1 declaration",
+    file: "src/xml/lib/createXMLParser.js",
+    before: "forceXMLVersion: true",
+    after: "forceXMLVersion: false",
+    suite: "conformance/xml1.0.test.ts",
+    test: "read declaration 1\\.1 under XML 1\\.0 rules$",
   },
   {
     name: "interpret xml-like prefixes as the reserved xml prefix",
@@ -4390,7 +4398,7 @@ const mutations = [
     before: 'version !== "1.0"',
     after: "false",
     suite: "conformance/rfc6120-xml.test.ts",
-    test: "§11.8 XML 1.1: send rejects generated serialized XML before writing$",
+    test: "§11.8 noncanonical output declaration: send rejects generated serialized XML before writing$",
   },
   {
     name: "remove the document depth limit",

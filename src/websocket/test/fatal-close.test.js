@@ -122,7 +122,7 @@ test.each([
   ["restricted declaration", `<!DOCTYPE close>${CLOSE}`],
   ["comment", `${CLOSE}<!--comment-->`],
   ["processing instruction", `<?app instruction?>${CLOSE}`],
-  ["unsupported XML version", `<?xml version="1.1"?>${CLOSE}`],
+  ["malformed XML version", `<?xml version="2.0"?>${CLOSE}`],
   ["leading whitespace", ` ${CLOSE}`],
   ["empty frame", ""],
   ["non-string frame", { toString: () => CLOSE }],

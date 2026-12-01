@@ -1,5 +1,5 @@
-import { SaxesParser } from "saxes";
 import Element from "ltx/lib/Element.js";
+import createXMLParser from "./createXMLParser.js";
 import XMLError from "./XMLError.js";
 import isURIReference from "./isURIReference.ts";
 
@@ -18,7 +18,7 @@ function createParser(source, context, direction) {
     error.condition = "not-well-formed";
     throw error;
   }
-  const parser = new SaxesParser({ xmlns: true });
+  const parser = createXMLParser();
   // Classify parser failures by their event, never by dependency error wording.
   parser.on("error", (cause) => {
     const error = new XMLError(cause.message, { cause });
@@ -50,8 +50,8 @@ function createParser(source, context, direction) {
     });
   }
   parser.on("xmldecl", ({ version, encoding, standalone }) => {
-    if (version !== "1.0") {
-      throw new XMLError("Expected XML 1.0");
+    if (version !== "1.0" && direction === XML_DIRECTION.OUTPUT) {
+      throw new XMLError("Expected XML 1.0 for generated documents");
     }
     if (
       encoding &&

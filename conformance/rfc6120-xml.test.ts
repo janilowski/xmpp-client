@@ -177,15 +177,15 @@ const invalid = [
     "unsupported-encoding",
   ],
   [
-    "§11.8 XML 1.1",
-    `<?xml version="1.1"?><message xmlns="${CONTENT}"/>`,
-    "invalid-xml",
+    "§11.8 XML 1.1-only character reference",
+    `<?xml version="1.1"?><message xmlns="${CONTENT}">&#x1;</message>`,
+    "not-well-formed",
   ],
 ] as const;
 
 // Selected diagnostic policy implements the recommendations in §§4.9.3.1/11.6.
 // The general conformance cases below still permit the bad-format alternative.
-test.each(invalid.filter(([, , condition]) => condition !== "invalid-xml"))(
+test.each(invalid)(
   "RFC 6120 §§4.9.3.1/11.6 preferred diagnostic policy / %s",
   async (_name, source, specific) => {
     const { xmpp, peer, errors } = await session();
@@ -275,19 +275,23 @@ test.each(invalid)(
   },
 );
 
-test.each(["UTF-8", "utf-8", "UtF-8"])(
-  "RFC 6120 §11.6 / XML §4.3.3: accept case-insensitive %s declarations",
-  async (encoding) => {
+test.each([
+  ["1.0", "UTF-8"],
+  ["1.00", "utf-8"],
+  ["1.1", "UtF-8"],
+])(
+  "RFC 6120 §§11.6/11.8: receive XML %s with encoding %s as XML 1.0",
+  async (version, encoding) => {
     const { xmpp, peer, errors } = await session();
     const received = once(xmpp, "stanza", {
       signal: AbortSignal.timeout(EVENT_TIMEOUT_MS),
     });
     try {
       peer.send(
-        `<?xml version="1.0" encoding="${encoding}"?><message xmlns="${CONTENT}"><body>Zażółć 汉 🐦</body></message>`,
+        `<?xml version="${version}" encoding="${encoding}"?><message xmlns="${CONTENT}"><body>Zażółć\u0085汉 🐦</body></message>`,
       );
       const [stanza] = await received;
-      expect(stanza.getChildText("body")).toBe("Zażółć 汉 🐦");
+      expect(stanza.getChildText("body")).toBe("Zażółć\u0085汉 🐦");
       expect(errors).toEqual([]);
       expect(peer.transcript).toHaveLength(1);
       expect(peer.errors).toEqual([]);
@@ -300,9 +304,13 @@ test.each(["UTF-8", "utf-8", "UtF-8"])(
 
 // Well-formedness/namespace generation already has tree, Unicode and SM controls
 // in rfc6120-outgoing-xml.test.ts; these add restricted serialized constructs.
-for (const [name, source] of invalid.filter(
-  ([, , condition]) => condition !== "namespace",
-)) {
+for (const [name, source] of [
+  ...invalid.filter(([, , condition]) => condition !== "namespace"),
+  [
+    "§11.8 noncanonical output declaration",
+    `<?xml version="1.1"?><message xmlns="${CONTENT}"/>`,
+  ],
+]) {
   // Forbidden code points already have public send/sendMany grammar controls.
   if (name === "§11.3 invalid character reference") {
     continue;

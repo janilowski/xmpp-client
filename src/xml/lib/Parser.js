@@ -1,15 +1,15 @@
-import { SaxesParser } from "saxes";
 import Element from "ltx/lib/Element.js";
 import { EventEmitter } from "../../events/index.js";
 
 import XMLError from "./XMLError.js";
+import createXMLParser from "./createXMLParser.js";
 
 class Parser extends EventEmitter {
   #failed = false;
 
   constructor() {
     super();
-    const parser = new SaxesParser({ xmlns: true });
+    const parser = createXMLParser();
     this.root = null;
     this.cursor = null;
 
