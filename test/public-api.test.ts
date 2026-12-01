@@ -29,6 +29,10 @@ const xmpp = client({
   caps: { node: "https://example.net/client" },
 });
 
+client({ credentials: { trace: "guest-session" } });
+// @ts-expect-error ANONYMOUS trace data must be a string when supplied.
+client({ credentials: { trace: 42 } });
+
 xmpp.on("stanza", (stanza: typeof presence) => stanza.toString());
 xmpp.on("capabilities", (result) => {
   const value: CapsResult = result;

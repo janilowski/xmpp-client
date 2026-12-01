@@ -123,6 +123,8 @@ export interface FastToken {
 export interface Credentials {
   username?: string;
   password?: string;
+  /** Optional SASL ANONYMOUS trace sent to the server. Omit for an empty response. */
+  trace?: string;
   token?: FastToken;
 }
 
