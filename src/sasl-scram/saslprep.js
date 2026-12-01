@@ -1,11 +1,5 @@
-import {
-  UNASSIGNED,
-  NOTHING,
-  SPACE,
-  PROHIBITED,
-  RANDAL,
-  LCAT,
-} from "./unicode.js";
+import { UNASSIGNED, NOTHING, SPACE, PROHIBITED } from "../sasl/unicode.js";
+import validBidi from "../sasl/validBidi.ts";
 
 // Unicode NormalizationCorrections.txt: retain the five pre-4.0 mappings.
 const CORRECTIONS = new Map([
@@ -42,15 +36,8 @@ export default function saslprep(input, profile) {
   if (PROHIBITED.test(normalized)) {
     throw new Error("SCRAM: prohibited credential character");
   }
-  if (RANDAL.test(normalized)) {
-    const chars = [...normalized];
-    if (
-      LCAT.test(normalized) ||
-      !RANDAL.test(chars[0]) ||
-      !RANDAL.test(chars.at(-1))
-    ) {
-      throw new Error("SCRAM: invalid bidirectional credential");
-    }
+  if (!validBidi(normalized)) {
+    throw new Error("SCRAM: invalid bidirectional credential");
   }
   return normalized;
 }

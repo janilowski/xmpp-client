@@ -39,12 +39,14 @@ smaller shared-mask prototype. See the dated
 for measured alternatives and limitations; run `bun run size` and
 `bun tools/bench-jid.js` for fresh local measurements.
 
-## SASLprep (Unicode 3.2)
+## SASL string preparation (Unicode 3.2)
 
 SCRAM deliberately uses the RFC 3454/4013 repertoire, not the JID tables.
 `python3 tools/saslprep-data.py` emits its table module to stdout; format it with
-Prettier before replacing `src/sasl-scram/unicode.js`. Python's standard-library
-`stringprep` and `unicodedata.ucd_3_2_0` are generation-only dependencies.
+Prettier before replacing `src/sasl/unicode.js`. ANONYMOUS uses the same bidi
+tables but the distinct RFC 4505 §3 prohibited set, without mapping or
+normalization. Python's standard-library `stringprep` and `unicodedata.ucd_3_2_0`
+are generation-only dependencies.
 `python3 tools/saslprep-data.py --oracle` prints independent golden digests for
 every code point, alone and between `a` and U+0301, in both preparation profiles.
 

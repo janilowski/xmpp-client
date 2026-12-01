@@ -1,6 +1,6 @@
-"""Emit Unicode 3.2 SASLprep tables; Python's stringprep implements RFC 3454.
+"""Emit Unicode 3.2 SASL tables; Python's stringprep implements RFC 3454.
 
-Run python3 tools/saslprep-data.py and save stdout as src/sasl-scram/unicode.js.
+Run python3 tools/saslprep-data.py and save stdout as src/sasl/unicode.js.
 No network or current-runtime Unicode properties enter the generated data.
 """
 import json
@@ -36,13 +36,15 @@ def ranges(predicate):
     return result
 
 
-prohibited = [getattr(tables, "in_table_" + name) for name in
-              ["c12", "c21", "c22", "c3", "c4", "c5", "c6", "c7", "c8", "c9"]]
+trace_prohibited = [getattr(tables, "in_table_" + name) for name in
+                    ["c21", "c22", "c3", "c4", "c5", "c6", "c8", "c9"]]
+prohibited = [*trace_prohibited, tables.in_table_c12, tables.in_table_c7]
 properties = {
     "UNASSIGNED": tables.in_table_a1,
     "NOTHING": tables.in_table_b1,
     "SPACE": tables.in_table_c12,
     "PROHIBITED": lambda char: any(test(char) for test in prohibited),
+    "TRACE_PROHIBITED": lambda char: any(test(char) for test in trace_prohibited),
     "RANDAL": tables.in_table_d1,
     "LCAT": tables.in_table_d2,
 }

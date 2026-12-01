@@ -1,9 +1,14 @@
 /**
  * [XEP-0175: Best Practices for Use of SASL ANONYMOUS](https://xmpp.org/extensions/xep-0175.html)
- * [RFC-4504: Anonymous Simple Authentication and Security Layer (SASL) Mechanism](https://tools.ietf.org/html/rfc4505)
+ * [RFC 4505: Anonymous SASL Mechanism](https://www.rfc-editor.org/rfc/rfc4505)
  */
 
+import { TRACE_PROHIBITED } from "../sasl/unicode.js";
+import validBidi from "../sasl/validBidi.ts";
+
 const NAME = "ANONYMOUS";
+// RFC 4505 §2: opaque tokens (no '@') may contain at most 255 Unicode scalars.
+const OVERLONG_TOKEN = /^[^@]{256,}$/u;
 
 export default function registerAnonymous(saslMechanisms) {
   saslMechanisms.register(NAME, () => ({
@@ -11,7 +16,16 @@ export default function registerAnonymous(saslMechanisms) {
     clientFirst: true,
     challenge() {},
     response({ trace }) {
-      return typeof trace === "string" ? trace : "";
+      if (typeof trace !== "string") {
+        return "";
+      }
+      if (TRACE_PROHIBITED.test(trace) || !validBidi(trace)) {
+        throw new Error("ANONYMOUS: invalid trace");
+      }
+      if (OVERLONG_TOKEN.test(trace)) {
+        throw new Error("ANONYMOUS: trace token too long");
+      }
+      return trace;
     },
   }));
 }

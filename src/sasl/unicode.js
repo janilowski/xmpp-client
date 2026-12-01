@@ -8,6 +8,9 @@ export const SPACE = decodeRanges("gFB_uFB_rCMjBBvBBg9DB");
 export const PROHIBITED = decodeRanges(
   "AgB_CiB_UC7cBxBBw7DBtMBx_BQYIvBFGGg8DMEB__pBgoIwmBgBvIB5HHzr0BIj0LC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BCBBegD-7_BiggE",
 );
+export const TRACE_PROHIBITED = decodeRanges(
+  "AgB_ChBgVC7cBxBB-nEB9_BEYHxBEGGw8tBgoIwmBgBvIB5HHzr0BIj0LC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BC-__BCBBegD-7_BiggE",
+);
 export const RANDAL = decodeRanges(
   "-tBBBBCBMbFFmBBDBBaFLiBDBlDHBHCTFBOCBBbzCmBLB9iGBt42BBBKBNBFBBBCBCBsDhBrLSgCC2BoBNzDFBnE",
 );

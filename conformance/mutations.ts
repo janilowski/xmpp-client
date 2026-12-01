@@ -4079,6 +4079,14 @@ const mutations = [
     test: "empty-final exchange",
   },
   {
+    name: "ignore prohibited ANONYMOUS trace characters",
+    file: "src/sasl-anonymous/index.js",
+    before: "TRACE_PROHIBITED.test(trace) || !validBidi(trace)",
+    after: "!validBidi(trace)",
+    suite: "conformance/rfc4505.test.ts",
+    test: "reject C.2.1 ASCII control",
+  },
+  {
     name: "omit SASLprep password normalization",
     file: "src/sasl-scram/index.js",
     before: 'password = saslprep(password, "stored");',
@@ -4097,7 +4105,7 @@ const mutations = [
   {
     name: "omit SASLprep bidi enforcement",
     file: "src/sasl-scram/saslprep.js",
-    before: "if (RANDAL.test(normalized)) {",
+    before: "if (!validBidi(normalized)) {",
     after: "if (false) {",
     suite: "conformance/rfc4013.test.js",
     test: "prohibited output / bidi",
@@ -4456,6 +4464,7 @@ for (const mutation of mutations) {
       "tsconfig.json",
       "bunfig.toml",
       "conformance/rfc7395.test.ts",
+      "conformance/rfc4505.test.ts",
       "conformance/rfc7395-opening.test.ts",
       "conformance/rfc7395-properties.test.ts",
       "conformance/rfc7395-outgoing-framing.test.ts",
