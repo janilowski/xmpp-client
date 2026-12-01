@@ -51,10 +51,11 @@ const FRAMING = "urn:ietf:params:xml:ns:xmpp-framing";
 const STREAM = "http://etherx.jabber.org/streams";
 
 test.each([SASL, SASL2])(
-  "RFC 4505 §3: validate trace before %s authentication",
+  "RFC 4505 §§2–3: send only one prepared trace in %s",
   async (namespace) => {
     for (const trace of ["a\u00a0b", "a\0b"]) {
       const sent: string[] = [];
+      const responses: string[] = [];
       const peer = new ScriptedPeer((frame, remote) => {
         const events = readFrame(frame);
         const root = events[0];
@@ -74,8 +75,16 @@ test.each([SASL, SASL2])(
           `{${namespace}}${namespace === SASL ? "auth" : "authenticate"}`
         ) {
           sent.push(frame);
+          remote.send(`<challenge xmlns="${namespace}"/>`);
+        } else if (root.open === `{${namespace}}response`) {
+          // Finish even an incorrect second round; a timeout is not the oracle.
+          responses.push(frame);
           remote.send(
             `<failure xmlns="${namespace}"><not-authorized xmlns="${SASL}"/></failure>`,
+          );
+        } else if (root.open === `{${namespace}}abort`) {
+          remote.send(
+            `<failure xmlns="${namespace}"><aborted xmlns="${SASL}"/></failure>`,
           );
         } else if (root.open === `{${FRAMING}}close`) {
           remote.send(`<close xmlns="${FRAMING}"/>`);
@@ -95,8 +104,13 @@ test.each([SASL, SASL2])(
           );
           expect(sent).toEqual([]);
         } else {
-          // A server refusal confirms the valid message actually reached the peer.
-          await expect(xmpp.start()).rejects.toThrow("not-authorized");
+          const result = await xmpp.start().then(
+            () => null,
+            (error: Error) => error,
+          );
+          expect(responses).toEqual([]);
+          expect(result).toBeInstanceOf(Error);
+          expect(result?.name).not.toBe("TimeoutError");
           expect(sent).toHaveLength(1);
           const events = readFrame(sent[0]);
           const root = events[0];

@@ -14,7 +14,10 @@ export default function registerAnonymous(saslMechanisms) {
   saslMechanisms.register(NAME, () => ({
     name: NAME,
     clientFirst: true,
-    challenge() {},
+    challenge() {
+      // The initial response already carried the only ANONYMOUS message.
+      throw new Error("ANONYMOUS: unexpected challenge");
+    },
     response({ trace }) {
       if (typeof trace !== "string") {
         return "";
