@@ -2862,6 +2862,14 @@ const mutations = [
     test: "rejects malformed PLAIN credentials before sending$",
   },
   {
+    name: "drop the explicit PLAIN authorization identity",
+    file: "src/sasl-plain/index.js",
+    before: '[authzid || "", username, password]',
+    after: '["", username, password]',
+    suite: "conformance/rfc4616.test.ts",
+    test: "sends UTF-8 PLAIN fields with explicit authzid$",
+  },
+  {
     name: "allow an empty PLAIN password",
     file: "src/sasl-plain/index.js",
     before: 'password === "" ||',

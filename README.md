@@ -268,7 +268,7 @@ Web target:
 
 | Standard                                                                                                       | Feature           | Status                                                                   |
 | -------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------ |
-| [RFC 4616](https://www.rfc-editor.org/info/rfc4616/)                                                           | SASL PLAIN        | Implemented; audit pending                                               |
+| [RFC 4616](https://www.rfc-editor.org/info/rfc4616/)                                                           | SASL PLAIN        | [Client wire tests](conformance/rfc4616.test.ts); [transport policy](docs/profile.md#authentication) |
 | [RFC 4505](https://www.rfc-editor.org/info/rfc4505/) and [XEP-0175](https://xmpp.org/extensions/xep-0175.html) | SASL ANONYMOUS    | Implemented; audit pending                                               |
 | [XEP-0106](https://xmpp.org/extensions/xep-0106.html)                                                          | JID Escaping      | Implemented; audit pending                                               |
 | [XEP-0198](https://xmpp.org/extensions/xep-0198.html)                                                          | Stream Management | [Counter/resumption tests](conformance/xep0198.test.ts); partial support |
