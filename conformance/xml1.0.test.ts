@@ -266,6 +266,18 @@ test.each([
   }
 });
 
+test("XML 1.0 §§3.3.3/4.4.5: entity replacement stays inside its attribute", () => {
+  const source = `<root a="x&quot;y" b='x&apos;y' c="&amp;lt; &#38;#65;" last="ok"/>`;
+  for (const context of CONTEXTS) {
+    expect(parseDocument(source, context).attrs).toEqual({
+      a: 'x"y',
+      b: "x'y",
+      c: "&lt; &#65;",
+      last: "ok",
+    });
+  }
+});
+
 test.each([
   ["ordinary comment", "<!--<ignored>&unknown;</ignored>--><root/>", ""],
   ["empty PI", "<?instruction?><root/>", ""],

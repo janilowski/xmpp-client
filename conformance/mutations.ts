@@ -152,6 +152,14 @@ const mutations = [
     test: "retain predefined entities and non-reexpansion",
   },
   {
+    name: "re-expand a decoded XML attribute",
+    file: "src/xml/lib/parseDocument.js",
+    before: "Object.values(tag.attributes).map(({ name, value }) => [name, value])",
+    after: 'Object.values(tag.attributes).map(({ name, value }) => [name, value.replaceAll("&lt;", "<")])',
+    suite: "conformance/xml1.0.test.ts",
+    test: "entity replacement stays inside its attribute",
+  },
+  {
     name: "redact only the first unqualified SASL2 initial response",
     file: "src/debug/index.js",
     before: 'element.getChildren("initial-response", NS_SASL2)',
