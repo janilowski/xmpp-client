@@ -10,42 +10,23 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-24.04
+  static:
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
-
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run test:static
 
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.5
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24.18.0
-          package-manager-cache: false
-
-      - name: Install dependencies
-        run: |
-          bun install --frozen-lockfile
-          bun run test:tls:setup
-
-      - name: Unit tests and static checks
-        run: |
-          bun run test:unit
-          bun run lint
-          bun run typecheck
-
-      - name: Build and check bundle size
-        run: |
-          bun run build
-          bun run bundlesize
-
-      - name: Protocol tests and mutation checks
-        run: |
-          bun run test:conformance
-          bun run test:mutations
+  conformance:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run test:tls:setup
+      - run: bun run build
+      - run: bun run test:conformance
 
       - name: Preserve protocol results
         if: always()
@@ -54,6 +35,25 @@ jobs:
           name: conformance-results
           path: conformance/reports/
           if-no-files-found: warn
+
+  mutations:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run test:tls:setup
+      # Source mutations use the unmodified bundle as a control.
+      - run: bun run build
+      - run: bun run test:mutations
+
+  integration:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run test:tls:setup
 
       - name: Install Prosody
         run: |
@@ -93,21 +93,6 @@ jobs:
           bun run test:e2e
           bun run test:browser
 
-      - name: Pack main-branch artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          mkdir -p artifacts
-          bun pm pack --filename "artifacts/xmpp-client-${GITHUB_SHA}.tgz"
-
-      - name: Upload main-branch artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v7
-        with:
-          name: xmpp-client-${{ github.sha }}
-          path: artifacts/xmpp-client-${{ github.sha }}.tgz
-          if-no-files-found: error
-          retention-days: 30
-
       - name: Preserve Prosody logs
         if: failure()
         uses: actions/upload-artifact@v7
@@ -117,3 +102,27 @@ jobs:
             server/.runtime/**/prosody.log
             server/.runtime/**/prosody.err
           include-hidden-files: true
+
+  package:
+    needs: [static, conformance, mutations, integration]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run build
+      - run: bun run bundlesize
+
+      - name: Pack main-branch artifact
+        run: |
+          mkdir -p artifacts
+          bun pm pack --filename "artifacts/xmpp-client-${GITHUB_SHA}.tgz"
+
+      - name: Upload main-branch artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: xmpp-client-${{ github.sha }}
+          path: artifacts/xmpp-client-${{ github.sha }}.tgz
+          if-no-files-found: error
+          retention-days: 30
