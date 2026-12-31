@@ -10,6 +10,11 @@ bun run test:conformance
 bun run test:mutations
 ```
 
+The mutation command runs every case by default. CI splits the same list across
+two runners. To reproduce one half locally, use `bun run test:mutations --shard=1/2`
+or `bun run test:mutations --shard=2/2`. Each runner checks the unmodified baseline
+and the mutated copy for every case it receives.
+
 The scripted peer uses ephemeral loopback ports; no VM or Prosody is needed for
 these suites. Failure to bind is a failure, not a skip. `test:all` also runs unit,
 Prosody interoperability and Chromium tests; see the [setup guide](../README.md).

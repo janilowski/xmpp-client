@@ -39,13 +39,17 @@ jobs:
   mutations:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: bun run test:tls:setup
       # Source mutations use the unmodified bundle as a control.
       - run: bun run build
-      - run: bun run test:mutations
+      - run: bun run test:mutations --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
   integration:
     runs-on: ubuntu-24.04-arm

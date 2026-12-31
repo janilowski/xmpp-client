@@ -2,7 +2,25 @@ import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { discoverSuites, groupSuites, runBatch } from "./test-batches.ts";
+import {
+  discoverSuites,
+  groupSuites,
+  mutationShard,
+  runBatch,
+} from "./test-batches.ts";
+
+test("mutation shards cover an uneven suite exactly once and keep the default serial", () => {
+  const cases = [0, 1, 2, 3, 4];
+  expect(mutationShard(cases)).toEqual(cases);
+  expect(mutationShard(cases, "1/2")).toEqual([0, 2, 4]);
+  expect(mutationShard(cases, "2/2")).toEqual([1, 3]);
+});
+
+test("mutation shards reject malformed, out-of-range and empty selections", () => {
+  for (const shard of ["", "1", "0/2", "1/0", "3/2", "1/3", "1/2x"]) {
+    expect(() => mutationShard([0, 1], shard)).toThrow();
+  }
+});
 
 test("runner treats an invalid report as failure without changing child status or bytes", async () => {
   const directory = await mkdtemp(join(tmpdir(), "xmpp-report-status-"));
