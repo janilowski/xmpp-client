@@ -12,6 +12,8 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import process from "node:process";
+import { parseArgs } from "node:util";
+import { mutationShard } from "./test-batches.ts";
 
 const MUTATION_TIMEOUT_MS = 15_000;
 const INLINE_RESULT_DISPATCH = `      if (resumption) {
@@ -4482,8 +4484,10 @@ const mutations = [
   },
 ];
 
+const { values } = parseArgs({ options: { shard: { type: "string" } } });
+
 // Mutate disposable copies; never alter the worktree or shared dependencies.
-for (const mutation of mutations) {
+for (const mutation of mutationShard(mutations, values.shard)) {
   const directory = mkdtempSync(join(tmpdir(), "xmpp-mutation-"));
   try {
     cpSync("src", join(directory, "src"), { recursive: true });

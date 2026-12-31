@@ -8,6 +8,19 @@ import { validateReport } from "./report.ts";
 const TEST_FILENAME = /[._](?:test|spec)\.(?:js|jsx|ts|tsx|mjs|cjs|mts|cts)$/;
 const BATCH_TIMEOUT_MS = 90_000;
 
+export function mutationShard<T>(cases: readonly T[], shard?: string) {
+  if (shard === undefined) return cases;
+  const match = /^([1-9]\d*)\/([1-9]\d*)$/.exec(shard);
+  if (!match) throw new Error("Expected --shard=index/count");
+  const index = Number(match[1]);
+  const count = Number(match[2]);
+  if (index > count || count > cases.length) {
+    throw new Error("Mutation shard out of range");
+  }
+  // Spread adjacent cases from the same expensive suite across runners.
+  return cases.filter((_, position) => position % count === index - 1);
+}
+
 export function discoverSuites(directory: string) {
   const suites = readdirSync(directory, {
     recursive: true,
