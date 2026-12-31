@@ -54,6 +54,8 @@ jobs:
   integration:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
+    outputs:
+      bundle: ${{ steps.bundle.outputs.digest }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -97,6 +99,10 @@ jobs:
           bun run test:e2e
           bun run test:browser
 
+      - name: Record browser-tested bundle
+        id: bundle
+        run: echo "digest=${{ hashFiles('dist/**') }}" >> "$GITHUB_OUTPUT"
+
       - name: Preserve Prosody logs
         if: failure()
         uses: actions/upload-artifact@v7
@@ -116,6 +122,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: bun run build
+      - name: Verify rebuild matches the browser-tested bundle
+        env:
+          TESTED_BUNDLE: ${{ needs.integration.outputs.bundle }}
+        run: |
+          test -n "$TESTED_BUNDLE"
+          test "$TESTED_BUNDLE" = "${{ hashFiles('dist/**') }}"
       - run: bun run bundlesize
 
       - name: Pack main-branch artifact
