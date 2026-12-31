@@ -31,6 +31,7 @@ const results = [...groupSuites(suites)].map(([standard, paths]) => {
   const command = [
     process.execPath,
     "test",
+    ...(process.env.GITHUB_ACTIONS && paths.length > 1 ? ["--parallel=2"] : []),
     ...paths,
     "--reporter=junit",
     `--reporter-outfile=${report}`,

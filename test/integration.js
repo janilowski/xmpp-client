@@ -26,9 +26,11 @@ try {
     );
   }
   await server.prepare();
-  const files =
+  const suite =
     process.argv[2] === "browser"
       ? [
+          // Only browser.test.js uses the shared Prosody server.
+          ...(process.env.GITHUB_ACTIONS ? ["--parallel=2"] : []),
           "./browser.test.js",
           "./test/browser-tls.test.ts",
           "./test/browser-tls-closure.test.ts",
@@ -44,7 +46,7 @@ try {
         ];
   const child = spawn(
     process.execPath,
-    ["test", "--timeout", "20000", "--max-concurrency", "1", ...files],
+    ["test", "--timeout", "20000", "--max-concurrency", "1", ...suite],
     {
       stdio: "inherit",
       env: {
